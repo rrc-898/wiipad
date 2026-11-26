@@ -1,0 +1,12 @@
+[Unit]
+Description=wiipad: el mando de la Wii como mando de PC
+Documentation=https://github.com/rrc-898/wiipad
+
+[Service]
+Environment=PYTHONUNBUFFERED=1
+ExecStart=%h/.local/bin/wiipad ejecutar
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target

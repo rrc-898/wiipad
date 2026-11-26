@@ -1,0 +1,25 @@
+# wiipad — reglas udev para usar el Wiimote como mando de PC
+#
+# 1) Los nodos crudos del Wiimote: el usuario de la sesión puede leerlos
+#    (uaccess) y se ocultan a los juegos y al escritorio. Sin esto, SDL/Steam
+#    verían un "joystick" Nintendo Wii Remote además del mando virtual, y la
+#    cruceta movería el escritorio (el kernel la manda como teclas de flecha).
+#    Va en 65-: después de 60-input-id (que pone ID_INPUT_*) y antes de
+#    70-uaccess / 73-seat-late (que aplican los permisos).
+SUBSYSTEM=="input", KERNEL=="event*", ATTRS{name}=="Nintendo Wii Remote*", \
+  ENV{ID_INPUT_JOYSTICK}="", ENV{ID_INPUT_KEY}="", ENV{ID_INPUT_KEYBOARD}="", \
+  ENV{LIBINPUT_IGNORE_DEVICE}="1", TAG+="uaccess"
+
+# 2) Los 4 LEDs azules (número de jugador) se pueden escribir sin ser root.
+SUBSYSTEM=="leds", KERNEL=="*:blue:p[0-3]", ACTION=="add", \
+  RUN+="/usr/bin/chmod 0666 /sys%p/brightness"
+
+# 3) /dev/uinput para el usuario de la sesión (Steam ya trae esta misma regla;
+#    se repite por si no está instalado).
+KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess", OPTIONS+="static_node=uinput"
+
+# 4) Dolphin, modo «Wii Remote real»: lee y escribe el hidraw del mando (hidapi).
+#    Wiimote = 057E:0306, Wii Remote Plus = 057E:0330. Por Bluetooth el padre es
+#    el dispositivo HID 0005:057E:03xx.NNNN (no hay atributos idVendor de USB).
+SUBSYSTEM=="hidraw", KERNELS=="0005:057E:0306.*", TAG+="uaccess"
+SUBSYSTEM=="hidraw", KERNELS=="0005:057E:0330.*", TAG+="uaccess"

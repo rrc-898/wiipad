@@ -1,0 +1,259 @@
+# Perfiles de wiipad.  Se copia a ~/.config/wiipad/perfiles.toml al instalar:
+# edita esa copia y reinicia el servicio (systemctl --user restart wiipad).
+#
+# Cambiar de perfil con el mando:  HOME + (+) siguiente · HOME + (−) anterior
+#   HOME + 1  centra volante/inclinación en la postura actual
+#   HOME + 2  activa/desactiva la vibración
+#   HOME solo (al soltarlo) hace lo que diga el perfil (normalmente el botón Guide)
+#
+# ---- Botones del Wiimote que puedes usar (izquierda del =) ----
+#   ARRIBA ABAJO IZQUIERDA DERECHA  A  B  1  2  MAS  MENOS  HOME
+#   C  Z                       (Nunchuk)
+#   AGITAR  AGITAR_NUNCHUK     (gesto: sacudir el mando / el Nunchuk)
+#   Si un perfil no usa gestos, volante ni inclinación, wiipad NO enciende el
+#   acelerómetro del Wiimote: solo manda datos al pulsar, sin pulsaciones fantasma.
+#   Las direcciones son las de la cruceta con el mando en VERTICAL.
+#
+# ---- Destinos (derecha del =; vale una lista para pulsar varios a la vez) ----
+#   pad:A pad:B pad:X pad:Y pad:LB pad:RB pad:LT pad:RT pad:BACK pad:START
+#   pad:GUIDE pad:L3 pad:R3 pad:DPAD_UP pad:DPAD_DOWN pad:DPAD_LEFT pad:DPAD_RIGHT
+#   key:<TECLA>   cualquier KEY_ de Linux sin el prefijo: key:SPACE key:W key:LEFTCTRL key:ESC key:F11…
+#   mouse:LEFT mouse:RIGHT mouse:MIDDLE mouse:WHEEL_UP mouse:WHEEL_DOWN
+#   accion:siguiente_perfil accion:perfil_anterior accion:calibrar accion:vibracion accion:alternar_raton
+#   mouse:WHEEL_LEFT mouse:WHEEL_RIGHT (scroll horizontal) · mod:PRECISION (mientras se
+#   mantiene, cursor lento para afinar)
+#   El scroll es suave (alta resolución): un toque = una muesca; mantenido, continuo y acelera.
+#
+# ---- Pulsación larga ([perfil.largo]) ----
+#   Un botón que aparezca aquí hace lo de [perfil.botones] con un toque corto, y esto
+#   si se mantiene más de «largo_s» segundos (vibra un instante al entrar).
+#
+# ---- Ejes analógicos ([perfil.ejes]) ----
+#   fuentes : stick_nunchuk · volante (mando en horizontal, girarlo como un volante)
+#             inclinacion (mando en vertical: punta arriba/abajo y giro de muñeca)
+#             ir (puntero de la cámara; necesita la barra de sensores encendida)
+#   destinos: pad:STICK_IZQ · pad:STICK_DER · pad:DPAD · raton
+#             teclas:ARRIBA,ABAJO,IZQ,DER   (ej. teclas:W,S,A,D)
+#
+# El Mando Clásico, si está enchufado, funciona siempre como un mando de
+# Xbox completo (por posición de los botones), sea cual sea el perfil.
+
+[general]
+perfil_inicial = "horizontal"
+# Al enchufar el Nunchuk se pasa solo a este perfil, y al quitarlo se vuelve al que
+# hubiera antes (deja vacío perfil_con_nunchuk = "" para no cambiar nada solo).
+perfil_con_nunchuk = "nunchuk_juegos"
+# HOME + A alterna entre el perfil que tengas y este de ratón (y vuelta)
+perfil_raton = "raton_nunchuk"
+vibracion = true          # reenviar al Wiimote la vibración que pidan los juegos
+leds = true               # LED = número de jugador
+# Opciones por defecto (cada perfil puede cambiarlas en [perfil.opciones]):
+zona_muerta = 0.12
+angulo_max = 35.0         # grados de giro para llegar al tope
+# Agitar = un vaivén (tirón y frenazo en sentido contrario) con la mano, sin contar la
+# gravedad: cada pico tiene que pasar de este valor. Súbelo si salta sin querer.
+umbral_agitar = 1.6       # g
+# Juegos de Wii (Dolphin): los movimientos de la mano por debajo de esto no le llegan
+# al juego (solo la gravedad, para inclinar); los agitados y mandobles pasan enteros.
+zona_movimiento_wii = 0.7 # g
+velocidad_raton = 1400.0  # px/s con el stick o la inclinación a tope
+sensibilidad_ir = 1600.0  # px de borde a borde de la pantalla con el puntero IR
+ganancia_ir_stick = 1.6
+
+# ───────────────────────────────────────────────────────────────────────────
+[[perfil]]
+nombre = "horizontal"
+descripcion = "Mando tumbado estilo NES (cruceta a la izquierda): plataformas, retro, indies"
+# Celeste: 2 salta, 1 dash, gatillo B agarra (RT). Hollow Knight: 2 salta, 1 ataca,
+# gatillo B dash (RT), A foco/hechizo.
+# Sin gestos de agitar: el mando no enciende el acelerómetro (menos tráfico
+# Bluetooth y ninguna pulsación fantasma por un movimiento brusco de mano).
+[perfil.botones]
+ARRIBA = "pad:DPAD_LEFT"
+ABAJO = "pad:DPAD_RIGHT"
+IZQUIERDA = "pad:DPAD_DOWN"
+DERECHA = "pad:DPAD_UP"
+2 = "pad:A"
+1 = "pad:X"
+A = "pad:B"
+B = "pad:RT"
+MAS = "pad:START"
+MENOS = "pad:BACK"
+HOME = "pad:GUIDE"
+
+# ───────────────────────────────────────────────────────────────────────────
+[[perfil]]
+nombre = "volante"
+descripcion = "Carreras: mando en horizontal, gíralo como un volante; 2 acelera, 1 frena"
+[perfil.botones]
+ARRIBA = "pad:DPAD_LEFT"
+ABAJO = "pad:DPAD_RIGHT"
+IZQUIERDA = "pad:DPAD_DOWN"
+DERECHA = "pad:DPAD_UP"
+2 = "pad:RT"
+1 = "pad:LT"
+B = "pad:A"
+A = "pad:X"
+MAS = "pad:START"
+MENOS = "pad:BACK"
+HOME = "pad:GUIDE"
+AGITAR = "pad:Y"
+[perfil.ejes]
+volante = "pad:STICK_IZQ"
+[perfil.opciones]
+angulo_max = 40.0
+zona_muerta = 0.06
+
+# ───────────────────────────────────────────────────────────────────────────
+[[perfil]]
+nombre = "nunchuk"
+descripcion = "Wiimote + Nunchuk en vertical: stick = moverse, puntero IR = cámara (shooters, aventuras)"
+[perfil.botones]
+ARRIBA = "pad:DPAD_UP"
+ABAJO = "pad:DPAD_DOWN"
+IZQUIERDA = "pad:DPAD_LEFT"
+DERECHA = "pad:DPAD_RIGHT"
+A = "pad:A"
+B = "pad:RT"
+Z = "pad:LT"
+C = "pad:LB"
+1 = "pad:X"
+2 = "pad:Y"
+MAS = "pad:START"
+MENOS = "pad:BACK"
+HOME = "pad:GUIDE"
+AGITAR = "pad:RB"
+AGITAR_NUNCHUK = "pad:B"
+[perfil.ejes]
+stick_nunchuk = "pad:STICK_IZQ"
+ir = "pad:STICK_DER"
+
+# ───────────────────────────────────────────────────────────────────────────
+[[perfil]]
+nombre = "raton"
+descripcion = "Puntero IR como ratón (escritorio, juegos de apuntar y clicar). Necesita barra de sensores"
+[perfil.botones]
+A = "mouse:LEFT"
+B = "mouse:RIGHT"
+ARRIBA = "key:UP"
+ABAJO = "key:DOWN"
+IZQUIERDA = "key:LEFT"
+DERECHA = "key:RIGHT"
+1 = "key:ESC"
+2 = "key:ENTER"
+MAS = "mouse:WHEEL_UP"
+MENOS = "mouse:WHEEL_DOWN"
+HOME = "key:LEFTMETA"
+Z = "mouse:LEFT"
+C = "mouse:RIGHT"
+[perfil.ejes]
+ir = "raton"
+stick_nunchuk = "raton"
+
+# ───────────────────────────────────────────────────────────────────────────
+[[perfil]]
+nombre = "raton_aire"
+descripcion = "Ratón SIN barra de sensores: mantén B e inclina el mando para mover el cursor"
+[perfil.botones]
+A = "mouse:LEFT"
+2 = "mouse:RIGHT"
+1 = "key:ESC"
+ARRIBA = "key:UP"
+ABAJO = "key:DOWN"
+IZQUIERDA = "key:LEFT"
+DERECHA = "key:RIGHT"
+MAS = "mouse:WHEEL_UP"
+MENOS = "mouse:WHEEL_DOWN"
+HOME = "key:LEFTMETA"
+[perfil.ejes]
+inclinacion = "raton"
+[perfil.opciones]
+embrague = "B"
+angulo_max = 30.0
+
+# ───────────────────────────────────────────────────────────────────────────
+[[perfil]]
+nombre = "teclado"
+descripcion = "Para juegos que solo admiten teclado: horizontal, cruceta = flechas, 2 = Z, 1 = X"
+[perfil.botones]
+ARRIBA = "key:LEFT"
+ABAJO = "key:RIGHT"
+IZQUIERDA = "key:DOWN"
+DERECHA = "key:UP"
+2 = "key:Z"
+1 = "key:X"
+A = "key:C"
+B = "key:LEFTSHIFT"
+MAS = "key:ENTER"
+MENOS = "key:ESC"
+HOME = "key:ESC"
+
+# ───────────────────────────────────────────────────────────────────────────
+[[perfil]]
+nombre = "nunchuk_juegos"
+descripcion = "Wiimote + Nunchuk para juegos de PC (se activa solo al enchufar el Nunchuk): stick para moverse, A salta, B/Z acción"
+# Pensado para Celeste y Hollow Knight (controles de Xbox por defecto):
+#   Celeste:        A salta · B (gatillo) dash · Z agarra · C dash/hablar · stick apunta el dash
+#   Hollow Knight:  A salta · B (gatillo) ataca · Z dash · C foco/hechizo · ↓ superdash (mantener)
+#                   ↑ hechizo rápido · 1 mapa · 2 sueño onírico · (−) inventario
+# Sin gestos de agitar ni acelerómetro: solo botones y stick, la respuesta más limpia.
+[perfil.botones]
+A = "pad:A"
+B = "pad:X"
+Z = "pad:RT"
+C = "pad:B"
+1 = "pad:LB"
+2 = "pad:Y"
+ABAJO = "pad:LT"
+ARRIBA = "pad:RB"
+IZQUIERDA = "pad:DPAD_LEFT"
+DERECHA = "pad:DPAD_RIGHT"
+MAS = "pad:START"
+MENOS = "pad:BACK"
+HOME = "pad:GUIDE"
+[perfil.ejes]
+stick_nunchuk = "pad:STICK_IZQ"
+[perfil.opciones]
+zona_muerta = 0.15
+
+# ───────────────────────────────────────────────────────────────────────────
+[[perfil]]
+nombre = "raton_nunchuk"
+descripcion = "Ratón completo con Wiimote + Nunchuk: stick mueve el cursor, Z/C clic, cruceta scroll, atajos de Hyprland"
+# Mano izquierda (Nunchuk): stick = cursor · Z = clic izquierdo (mantener = arrastrar) · C = clic derecho
+# Mano derecha (Wiimote, en vertical):
+#   cruceta ↑↓ scroll · ←→ scroll horizontal · B (gatillo) = precisión (cursor lento)
+#   A: Enter        · largo: clic central
+#   1: Escape       · largo: cerrar ventana (SUPER+Q)
+#   2: ventanas (SUPER+TAB) · largo: portapapeles (SUPER+V)
+#   +: adelante (ALT+→)  · largo: escritorio siguiente (SUPER+U)
+#   −: atrás (ALT+←)     · largo: escritorio anterior (SUPER+I)
+#   HOME: lanzador de apps (SUPER+space) · HOME + A: volver al perfil anterior
+# Sin acelerómetro ni gestos: solo stick y botones.
+[perfil.botones]
+Z = "mouse:LEFT"
+C = "mouse:RIGHT"
+ARRIBA = "mouse:WHEEL_UP"
+ABAJO = "mouse:WHEEL_DOWN"
+IZQUIERDA = "mouse:WHEEL_LEFT"
+DERECHA = "mouse:WHEEL_RIGHT"
+B = "mod:PRECISION"
+A = "key:ENTER"
+1 = "key:ESC"
+2 = ["key:LEFTMETA", "key:TAB"]
+MAS = ["key:LEFTALT", "key:RIGHT"]
+MENOS = ["key:LEFTALT", "key:LEFT"]
+HOME = ["key:LEFTMETA", "key:SPACE"]
+[perfil.largo]
+A = "mouse:MIDDLE"
+1 = ["key:LEFTMETA", "key:Q"]
+2 = ["key:LEFTMETA", "key:V"]
+MAS = ["key:LEFTMETA", "key:U"]
+MENOS = ["key:LEFTMETA", "key:I"]
+[perfil.ejes]
+stick_nunchuk = "raton"
+[perfil.opciones]
+zona_muerta = 0.1
+velocidad_raton = 1500.0
+precision = 0.3
+turbo = 2.0

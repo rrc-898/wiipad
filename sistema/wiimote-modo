@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# wiimote-modo — decide qué driver del kernel lleva los Wiimotes Bluetooth.
+#
+#   wiimote-modo dolphin   los pasa a hid-generic: solo exponen /dev/hidraw* y el
+#                          juego (Dolphin, «Wii Remote real») habla a solas con el
+#                          mando, sin que hid-wiimote toque la extensión a la vez
+#   wiimote-modo kernel    los devuelve a hid-wiimote (lo que usa wiipad)
+#   wiimote-modo estado    dice qué driver lleva cada uno
+#
+# Se instala en /usr/local/sbin (root) y sudoers permite ejecutarlo sin
+# contraseña. Solo actúa sobre dispositivos HID Bluetooth de Nintendo
+# (057E:0306 Wii Remote, 057E:0330 Wii Remote Plus).
+set -euo pipefail
+
+HID=/sys/bus/hid
+PARAM=/sys/module/hid/parameters/ignore_special_drivers
+PATRON='^0005:057E:03(06|30)\.[0-9A-F]{4}$'
+
+mandos_de() {   # $1 = driver
+    local d
+    for d in "$HID/drivers/$1"/0005:057E:*; do
+        [[ -e $d ]] || continue
+        d=${d##*/}
+        [[ $d =~ $PATRON ]] && echo "$d"
+    done
+    return 0
+}
+
+case "${1:-}" in
+    dolphin)
+        for id in $(mandos_de wiimote); do
+            # hid-generic rechaza los dispositivos que tienen driver propio, salvo
+            # con ignore_special_drivers=1: se activa solo durante el cambio.
+            trap 'echo 0 > "$PARAM"' EXIT
+            echo 1 > "$PARAM"
+            echo "$id" > "$HID/drivers/wiimote/unbind"
+            if echo "$id" > "$HID/drivers/hid-generic/bind"; then
+                echo 0 > "$PARAM"
+                echo "$id → hid-generic"
+            else            # que no se quede sin driver: vuelve a hid-wiimote
+                echo 0 > "$PARAM"
+                echo "$id" > "$HID/drivers/wiimote/bind"
+                echo "$id: hid-generic no lo acepta; sigue en hid-wiimote" >&2
+            fi
+            trap - EXIT
+        done
+        ;;
+    kernel)
+        echo 0 > "$PARAM"
+        for id in $(mandos_de hid-generic); do
+            echo "$id" > "$HID/drivers/hid-generic/unbind"
+            echo "$id" > "$HID/drivers/wiimote/bind"
+            echo "$id → hid-wiimote"
+        done
+        ;;
+    estado)
+        for id in $(mandos_de wiimote); do echo "$id hid-wiimote"; done
+        for id in $(mandos_de hid-generic); do echo "$id hid-generic"; done
+        ;;
+    *)
+        echo "uso: wiimote-modo dolphin|kernel|estado" >&2
+        exit 2
+        ;;
+esac
